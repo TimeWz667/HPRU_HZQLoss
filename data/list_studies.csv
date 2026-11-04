@@ -1,14 +1,14 @@
-study,Cite,Setting,SID,SIK,GeoGroup,proxy,Source,StudyGroup
-Drolet et al. 2010,Drolet et al. 2010,Canada,DroCAN,1,Am,Canada,Poder et al.,r1
-Rampakakis et al. 2017 Argentina,Rampakakis et al. 2017,Argentina,RamARG,2,LatinAm,Argentina,Janssen et al.,r1
-Rampakakis et al. 2017 Costa Rica,Rampakakis et al. 2017,Brazil,RamCRI,3,LatinAm,Brazil,Santos et al.,r1
-Rampakakis et al. 2017 Korea,Rampakakis et al. 2017,Korea,RamKOR,4,Asia,Korea,Janssen et al.,r1
-Rampakakis et al. 2017 Mexico,Rampakakis et al. 2017,Mexico,RamMEX,5,LatinAm,Brazil,Santos et al.,r1
-Rampakakis et al. 2017 Taiwan,Rampakakis et al. 2017,Taiwan,RamTWN,6,Asia,Korea,Janssen et al.,r1
-Rampakakis et al. 2017 Thailand,Rampakakis et al. 2017,Thailand,RamTHA,7,Asia,Thailand,Janssen et al.,r1
-Scott et al. 2006,Scott et al. 2006,UK,ScottUK,8,Europe,UK,McNamara et al.,r1
-van Wijck et al. 2016,van Wijck et al. 2016,Netherlands ,VanNL,9,Europe,Netherlands ,Janssen et al.,r1
-ITA,Matthews et al. 2019,Italy,ITA,10,Europe,Netherlands ,Janssen et al.,gsk
-JPN,Mizukami et al. 2018,Japan,JPN,11,Asia,Korea,Janssen et al.,gsk
-DEU,Curran et al. 2018,Germany,DEU,12,Europe,Netherlands ,Janssen et al.,gsk
-ESP,Diez-Domingo et al. 2021,Spain,ESP,13,Europe,Netherlands ,Janssen et al.,gsk
+study,Cite,Setting,Author,Year,Country,Gname,SID,SIK,GeoGroup,proxy,Source,StudyGroup,Gs
+Drolet et al. 2010,Drolet et al. 2010,Canada,Drolet,2010,Canada,Drolet Canada 2010,DroCAN,1,Am,Canada,Poder et al.,r1,1
+Rampakakis et al. 2017 Argentina,Rampakakis et al. 2017,Argentina,Rampakakis,2017,Argentina,Rampakakis Argentina 2017,RamARG,2,LatinAm,Argentina,Janssen et al.,r1,2
+Rampakakis et al. 2017 Costa Rica,Rampakakis et al. 2017,Brazil,Rampakakis,2017,Costa,Rampakakis Costa 2017,RamCRI,3,LatinAm,Brazil,Santos et al.,r1,3
+Rampakakis et al. 2017 Korea,Rampakakis et al. 2017,Korea,Rampakakis,2017,Korea,Rampakakis Korea 2017,RamKOR,4,Asia,Korea,Janssen et al.,r1,4
+Rampakakis et al. 2017 Mexico,Rampakakis et al. 2017,Mexico,Rampakakis,2017,Mexico,Rampakakis Mexico 2017,RamMEX,5,LatinAm,Brazil,Santos et al.,r1,5
+Rampakakis et al. 2017 Taiwan,Rampakakis et al. 2017,Taiwan,Rampakakis,2017,Taiwan,Rampakakis Taiwan 2017,RamTWN,6,Asia,Korea,Janssen et al.,r1,6
+Rampakakis et al. 2017 Thailand,Rampakakis et al. 2017,Thailand,Rampakakis,2017,Thailand,Rampakakis Thailand 2017,RamTHA,7,Asia,Thailand,Janssen et al.,r1,7
+Scott et al. 2006,Scott et al. 2006,UK,Scott,2006,England,Scott England 2006,ScottUK,8,Europe,UK,McNamara et al.,r1,8
+van Wijck et al. 2016,van Wijck et al. 2016,Netherlands ,Wijck,2016,Netherlands,Wijck Netherlands 2016,VanNL,9,Europe,Netherlands ,Janssen et al.,r1,9
+ITA,Matthews et al. 2019,Italy,Matthews,2019,Italy,,ITA,10,Europe,Netherlands ,Janssen et al.,gsk,4
+JPN,Mizukami et al. 2018,Japan,Mizukami,2018,Japan,,JPN,11,Asia,Korea,Janssen et al.,gsk,2
+DEU,Curran et al. 2018,Germany,Curran,2018,Germany,,DEU,12,Europe,Netherlands ,Janssen et al.,gsk,1
+ESP,Diez-Domingo et al. 2021,Spain,Diez-Domingo ,2021,Spain,,ESP,13,Europe,Netherlands ,Janssen et al.,gsk,3
