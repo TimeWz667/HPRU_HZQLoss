@@ -52,7 +52,8 @@ list_studies <- read_csv(here::here("data", "list_studies.csv"))  %>%
   select(study, Cite, Setting, SID, SIK, Set)
 list_studies
 
-
+list_g1 <- list_studies %>% filter(Set == "SetA") %>% pull(SID)
+list_g2 <- list_studies %>% filter(Set == "SetB") %>% pull(SID)
 
 root_src <- here::here("data", "inputs_for_gen")
 
@@ -131,8 +132,21 @@ list(
       ggsave(gs_qloss_pn[[key]], filename = here::here(fig_path, paste0("g_", key, "_pn_", fig_ext)), width = 6, height = 5)
     }
     fig_path
-  }, format = "file")
-  ## extraction
+  }, format = "file"),
+  ## sub-models
+  # Model fitting
+  tar_target(post_qol_g1, fit_qol(data_gen_ph %>% filter(SID %in% list_g1), n_iter, n_warmup, n_attempts = 10), pattern = map(data_gen_ph)),
+  tar_target(post_tte_g1, fit_tte_exact(data_gen_ph %>% filter(SID %in% list_g1), n_iter, n_warmup, n_attempts = 10), pattern = map(data_gen_ph)),
+  tar_target(post_tte_pn_g1, fit_tte_exact(data_gen_pn %>% filter(SID %in% list_g1), n_iter, n_warmup, n_attempts = 10), pattern = map(data_gen_pn)),
+  tar_target(post_qol_g2, fit_qol(data_gen_ph %>% filter(SID %in% list_g2), n_iter, n_warmup, n_attempts = 10), pattern = map(data_gen_ph)),
+  tar_target(post_tte_g2, fit_tte_exact(data_gen_ph %>% filter(SID %in% list_g2), n_iter, n_warmup, n_attempts = 10), pattern = map(data_gen_ph)),
+  tar_target(post_tte_pn_g2, fit_tte_exact(data_gen_pn %>% filter(SID %in% list_g2), n_iter, n_warmup, n_attempts = 10), pattern = map(data_gen_pn))
+  
+  # Projection
+  # tar_target(summ_qloss_g1, summarise_qls(post_qol_g1, post_tte_g1, batch = seed), pattern = map(post_qol_g1, post_tte_g1, seed)),
+  # tar_target(summ_qloss_pn_g1, summarise_qls(post_qol_g1, post_tte_pn_g1, batch = seed), pattern = map(post_qol_g1, post_tte_pn_g1, seed)),
+  # tar_target(summ_qloss_g2, summarise_qls(post_qol_g2, post_tte_g2, batch = seed), pattern = map(post_qol_g2, post_tte_g2, seed)),
+  # tar_target(summ_qloss_pn_g2, summarise_qls(post_qol_g2, post_tte_pn_g2, batch = seed), pattern = map(post_qol_g2, post_tte_pn_g2, seed))
 
 )
 
