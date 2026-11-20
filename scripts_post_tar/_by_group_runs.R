@@ -62,17 +62,21 @@ summ_gloss_all <- bind_rows(
 )
 
 
-summ_gloss %>% 
+g_gloss_2g <- summ_gloss %>% 
+  filter(Baseline == "PH") %>% 
   select(-Batch) %>% 
   group_by(Age, Baseline, Group) %>% 
   summarise_all(mean) %>% 
   ggplot(aes(x = Age)) +
   geom_ribbon(aes(ymin = QL35_L, ymax = QL35_U, fill = Group), alpha = 0.2) +
   geom_line(aes(y = QL35_M, colour = Group)) +
-  geom_ribbon(data = summ_gloss_all, aes(ymin = QL35_L, ymax = QL35_U), alpha = 0.2) +
-  geom_line(data = summ_gloss_all, aes(y = QL35_M)) +
-  facet_grid(.~Baseline) +
-  expand_limits(y = 0)
+  geom_ribbon(data = summ_gloss_all %>% filter(Baseline == "PH"), aes(ymin = QL35_L, ymax = QL35_U), alpha = 0.2) +
+  geom_line(data = summ_gloss_all %>% filter(Baseline == "PH"), aes(y = QL35_M)) +
+  expand_limits(y = 0) +
+  labs(x = "Age", y = "HZ-related QALY loss") +
+  theme(legend.position = c(1, 0), legend.justification = c(2, -1))
 
+
+ggsave(g_gloss_2g, filename = here::here("docs", "gen", "figs", "g_gloss_2g.png"), width = 7, height = 4.5)
 
 
