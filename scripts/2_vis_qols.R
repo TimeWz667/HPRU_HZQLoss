@@ -1,6 +1,6 @@
 library(tidyverse)
 library(tidybayes)
-
+library(targets)
 
 theme_set(theme_bw())
 
@@ -10,8 +10,7 @@ source("R/data_processing.R")
 ## Vis qol, Figure 3
 
 
-pars_tte <- tar_read(pars_tte_ph)
-pars_qol <- tar_read(pars_qol)
+#pars_qol <- tar_read(pars_qol)
 
 dat_qol <- read_csv(here::here("data", "processed", "qol_uk_jitter.csv")) %>% 
   mutate(SID = "Set A", PID = 1:n())
@@ -54,37 +53,37 @@ bind_rows() %>%
   group_by(Model) %>% 
   summarise_all(mean)
 
-  
+
 raw_eff <- lapply(1:100, \(i) {
-  
+
   data_gen <- tar_read(data_gen_pn, i) %>% format_qol() %>%  label_cluster()
 
-  data_gen %>% 
-    filter(visit == 1) %>% 
-    group_by(cluster) %>% 
+  data_gen %>%
+    filter(visit == 1) %>%
+    group_by(cluster) %>%
     summarise(
       across(EQ5D, amlu)
     )
-}) %>% 
-  bind_rows() %>% 
-  group_by(cluster) %>% 
+}) %>%
+  bind_rows() %>%
+  group_by(cluster) %>%
   summarise_all(mean)
 
 
 raw_prop_eff <- lapply(1:100, \(i) {
-  
+
   data_gen <- tar_read(data_gen_pn, i) %>% format_qol() %>%  label_cluster()
-  
-  d90 <- data_gen %>% 
-    mutate(Intv = ifelse(ti < 90 / 365.25, "< 90", ">= 90")) %>% 
+
+  d90 <- data_gen %>%
+    mutate(Intv = ifelse(ti < 90 / 365.25, "< 90", ">= 90")) %>%
     summarise(
       N = n(), .by = c(cluster, Intv)
-    ) %>% 
+    ) %>%
     mutate(
       Prop = N / sum(N), .by = c(Intv)
     )
-  
-  d30 <- data_gen %>% 
+
+  d30 <- data_gen %>%
     mutate(
       Intv = case_when(
         ti < 30 / 365.25 ~ "0 mo.",
@@ -92,22 +91,22 @@ raw_prop_eff <- lapply(1:100, \(i) {
         ti < 180 / 365.25 ~ "4~6 mo.",
         T ~ "7 mo.~"
       )
-    ) %>% 
+    ) %>%
     summarise(
       N = n(), .by = c(cluster, Intv)
-    ) %>% 
+    ) %>%
     mutate(
       Prop = N / sum(N), .by = c(Intv)
     )
-  
+
   bind_rows(d90, d30)
-}) %>% 
-  bind_rows() %>% 
-  group_by(cluster, Intv) %>% 
+}) %>%
+  bind_rows() %>%
+  group_by(cluster, Intv) %>%
   summarise_all(mean)
 
 
-
+data_gen_ph <- tar_read(data_gen_ph, 1)
 
 data_gen_ph %>% 
   filter(ti < disuti) %>% 
@@ -138,7 +137,7 @@ g_qol_dat <- dat_qol %>% label_cluster() %>%
   mutate(cluster = factor(cluster, c("0", "1", "2"))) %>% 
   ggplot() +
   geom_point(aes(x = ti, y = EQ5D, colour = cluster)) + 
-  scale_colour_manual("", labels = c("0" = "temporally well", "1" = "mild discomfort", "2" = "severe discomfort"), values = colour_sch) +
+  scale_colour_manual("", labels = c("0" = "temporarily well", "1" = "mild discomfort", "2" = "severe discomfort"), values = colour_sch) +
   scale_y_continuous("EQ-5D score", breaks = seq(-0.5, 1, 0.5)) +
   scale_x_continuous("Time since the onset of rash", breaks = seq(0, 1.25, 0.25), 
                      labels = scales::number_format(scale = 12, suffix = " mo."),
@@ -170,7 +169,7 @@ g_qol_prop <- raw_prop_eff %>%
   geom_bar(aes(x = Intv, y = Prop, fill = cluster), stat = "identity", position = "dodge", width = 0.8) +
   scale_x_discrete("Time since the onset of rash") +
   scale_y_continuous("Proportion in cluster, %", labels = scales::percent) +
-  scale_fill_manual("", labels = c("0" = "temporally well", "1" = "mild discomfort", "2" = "severe discomfort"), values = colour_sch) +
+  scale_fill_manual("", labels = c("0" = "temporarily well", "1" = "mild discomfort", "2" = "severe discomfort"), values = colour_sch) +
   theme(legend.position = c(0, 1), legend.justification = c(-0.2, 1.2))
 
 
