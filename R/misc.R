@@ -43,3 +43,8 @@ save_tab <- function(ss, key, prefix = "", folder = NA) {
   write_csv(ss, here::here(root, paste0(prefix, key, ".csv")))
 }
 
+
+save_fig <- function(g, file, width, height) {
+  ggsave(g, filename = file, width = width, height = height)
+  file
+}
