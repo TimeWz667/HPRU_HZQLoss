@@ -1,64 +1,80 @@
-# HPRU_HZQoL
+# HPRU_HZQLoss
 
-Meta analysis for health-related quality of life loss
+Quality-adjusted life years (QALYs) lost to herpes zoster (HZ), by age at rash onset, synthesised from heterogeneous HRQoL studies.
 
-The repo performed a quantitative synthesis and statistical analysis for the HRQoL of herpes zoster patients .
+## Concept
 
-## Project structure
+Estimating the QALY loss from an HZ episode needs two things:
 
-### Modelling
+1. **How long the disutility lasts:** the time from rash onset to recovery.
+2. **How much quality of life is lost while it lasts:** the EQ-5D trajectory before recovery.
 
--   **models/**: statistical models
--   **1\_**: exploring and testing models
--   **2\_**: model fitting
--   **posteriors**: simulated posterior parameters
+Both vary with age and between studies, and the individual-level data behind them cannot be pooled directly. This repository takes a **generative approach**:
 
+1. **Study-level posteriors.** Each data source was analysed separately (Set A: nine published studies; Set B: four countries). Only posterior summaries leave those analyses.
+2. **Synthetic patients.** For each study, synthetic patients are generated from those posteriors, keeping the study's age profile. All synthetic patients share one visit schedule.
+3. **Pooled refit.** The pooled models are refitted to the synthetic data. This is repeated over 100 replicates to carry the uncertainty through.
+4. **Projection.** QALY loss is projected by age, with different baselines and discount rates.
 
-#### Model
+### Model components
 
-The time-varying HRQoL is specified with a model composed of 
+- **Disutility period:** exponential time-to-recovery with an age effect on the rate, `rate = r0 * exp(ba1 * Age)`.
+- **QoL during illness:** a three-state description. Observations are split into *temporarily well* (EQ-5D = 1), *mild discomfort* and *severe discomfort* (two clusters found by k-means).
+  - Within each state, EQ-5D is modelled with a study-specific time trend.
+  - The probability of each state over time is modelled by logistic regression, with separate effects for the first 15 and 30 days.
+- **QALY loss:** the integral of (1 − QoL) over the disutility period, undiscounted and discounted at 1.5% and 3.5%.
+- **Baselines:** perfect health (EQ-5D = 1) or an age-specific population norm.
+- **Sensitivity:** Set A vs Set B (G1 / G2) estimated separately.
 
-- Disutility period: the time from rash onset to recovery
-- Quality of life: the dynamics of HRQoL before recovery
+The Stan models are in `models/`; see `models/README.md` for which model is used where.
 
+## Running
 
-### Simulation
+The analysis is a [`targets`](https://docs.ropensci.org/targets/) pipeline:
 
--   **3_1_calculate_goodness_of_fit.R**: calculating and visualising the goodness of fit
--   **3_2_simulate_qol.R**: simulating quality of life
--   **3_3_simulate_shortfall.R**: simulating shortfall and quality-adjusted life expectancy
+```r
+targets::tar_make()        # or source("main.R")
+targets::tar_visnetwork()  # dependency graph
+```
 
-### Outputs
+Outputs are written to `docs/gen/tabs/` and `docs/gen/figs/`. The full run fits several hundred Stan models (100 replicates × several fits), so expect hours rather than minutes. Results are cached and only outdated targets re-run.
 
-Fig a shows the distribution of HRQOl of HZ patients by time
+Requirements: R with `targets`, `tarchetypes`, `rstan`, `tidyverse`, `tidybayes`, `ggpubr`, `here`, `glue`, `readxl`, `lme4`.
 
-We firstly test the assumptions for the proportional hypothesis. However, in this stage, we havn't estimates the event time for each data points. We used the data whose endpoints met and the proximate the event time by taking the mid point between the last noo-healthy measurement and the first healthy measurement for each patients.
+## Repository layout
 
-Subjects were grouped into 10 age groups. We plotted the survival curve accordingly, finding the survival curves by age groups are not crossover to each other
+| Path | Role |
+|---|---|
+| `_targets.R`, `R/` | The pipeline and its functions |
+| `models/` | Stan models |
+| `data/` | Inputs; see `data/README.md` |
+| `scripts/` | Preparation steps outside the pipeline (building `data/inputs_gen/`, posterior tables) |
+| `round1/` | **Archived, not run.** Round-1 code that produced the frozen inputs; kept for provenance |
+| `scripts_methods/` | Methodological checks (simulation experiments) |
+| `docs/` | Outputs |
 
-With the proportional hazard hypothesis, we derived the respective likelihood functions with the time-to event distributions of Weibull, exponential, log-normal distributions. The prior distributions of the hyper-parameters were set to align with the range of recovery time from the literatures of xx and xx days after rash onset. The posterior model were performed on systematicallu sampled 25% training samples, ensureing the samples from each study were evenly selected.
+## Data availability
 
-In summary, we observed.
+No individual-level patient data are included. The pipeline starts from study-level posterior summaries in `data/`.
 
-1.  The age pattern of the time-to recovery can be captured through the proportional hazard model.
-2.  The x distribution performed the best in terms the mean squared errors but after considering the complexity and the overall goodness of fit, we decided to apply the model with exponential distributions on the time-to recovery data
+## Use of AI
 
-## Quality of life after HZ rash onset
+Claude (Anthropic) was used in this project for:
 
-The temporal patterns were built on the (1) the proportional each states, (2) the values of HRQoL, and (3) both. For reducing the computation burden and there is clear boundary between clusters, K-means clustering were performed and data were labelled before exploring the age-time patterns.
+- **Code review and clean-up:** identifying redundant and legacy code, unused functions and models, and bugs in the pipeline.
+- **Refactoring:** moving stand-alone scripts into the `targets` pipeline, reducing single-use targets by writing helper functions, and separating the archived round-1 code into `round1/`.
+- **Documentation:** drafting this README and those in `data/`, `models/` and `round1/`.
+- **Planning methodological work:** proposing the design of the simulation studies supporting the methods.
 
-From clinical perspectives, HZ were group by PHN and non-PHN according to a cut-off of 90 days after rash onset. PHN and can also be diagnosed if a patient suffering from extremely pain.
+Claude was not used to design the statistical models, analyse or interpret the data, or write the results. All AI-assisted changes were reviewed, run and checked by the author, who takes full responsibility for the code and its outputs.
 
-However, in our analysis were found that there is no specific level shift before and after 90 days. Instead, were not present differently according to fe
+## License
 
-Patient-wise we also found that only x\$ of patients stayed in the same cluster through their disease course while the others frequently jump between severe-discomfort and mild discomfort states.
+This repository is dual-licensed:
 
-In the future it will be worth to do and study witch repeat measurement of HRQoL with equal time steps to reason the transitions and associated the transition to the treatment used and other covariates .
+| Content | Licence | File |
+|---|---|---|
+| Code: `_targets.R`, `main.R`, `R/`, `round1/`, `scripts/`, `scripts_methods/`, `models/` | MIT | [LICENSE](LICENSE) |
+| Data, documentation and outputs: `data/` (except `data/external/`), `docs/`, README files | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [LICENSE-CC-BY-4.0](LICENSE-CC-BY-4.0) |
 
-Population norm is defined as the baseline health status of a population. Because not all people in
-
-However, the population norm estimates were usually overestimates since the institutionalised population and those who cannot respond the health survey questionaire were excluded.
-
-The studies with the baseline health status surveyed were baseline the methods "then test". A retrospective survey of their health status after disease onset. The methods can detect the existence of response shift but is not able to specify the source of response shift.
-
-## [License](LICENSE)
+Third-party reference data in `data/external/` (UK mortality and population statistics, published population norms) remain under their original terms.
