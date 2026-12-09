@@ -98,5 +98,13 @@ list(
   # Model fitting
   tar_target(post_qol_g2, fit_qol(data_gen_ph %>% filter(SID %in% list_g2), n_iter, n_warmup, n_attempts = 10), pattern = map(data_gen_ph)),
   tar_target(post_tte_g2, fit_tte_exact(data_gen_ph %>% filter(SID %in% list_g2), n_iter, n_warmup, n_attempts = 10), pattern = map(data_gen_ph)),
-  tar_target(post_tte_pn_g2, fit_tte_exact(data_gen_pn %>% filter(SID %in% list_g2), n_iter, n_warmup, n_attempts = 10), pattern = map(data_gen_pn))
+  tar_target(post_tte_pn_g2, fit_tte_exact(data_gen_pn %>% filter(SID %in% list_g2), n_iter, n_warmup, n_attempts = 10), pattern = map(data_gen_pn)),
+  
+  
+  tar_target(file_qol_jitter, here::here("data", "processed", "qol_uk_jitter.csv"), format = "file"),
+  tar_target(eff_fix,      summ_fix_eff(post_qol),         pattern = map(post_qol)),
+  tar_target(prop_cluster, summ_prop_cluster(data_gen_ph), pattern = map(data_gen_ph)),
+  tar_target(file_g_qol,
+             save_qol_panel(file_qol_jitter, data_gen_ph, eff_fix, prop_cluster, fig_path, tab_path),
+             pattern = head(data_gen_ph, 1), format = "file")
 )
