@@ -5,46 +5,15 @@ amlu <- list(
   U = \(x) quantile(x, 0.975)
 )
 
-
-save_tabs <- function(ss, prefix = "", folder = NA) {
-  require(tidyverse)
-  
-  if (!is.na(folder)) {
-    root <- here::here("docs", "tabs", folder)
-    dir.create(root, showWarnings = F)
-  } else {
-    root <- here::here("docs", "tabs")
-  }
-  
-  if (prefix != "") {
-    prefix <- paste0(prefix, "_")
-  }
-  
-  for (key in names(ss)) {
-    write_csv(ss[[key]], here::here(root, paste0(prefix, key, ".csv")))
-  }
-}
-
-
-save_tab <- function(ss, key, prefix = "", folder = NA) {
-  require(tidyverse)
-  
-  if (!is.na(folder)) {
-    root <- here::here("docs", "tabs", folder)
-    dir.create(root, showWarnings = F)
-  } else {
-    root <- here::here("docs", "tabs")
-  }
-  
-  if (prefix != "") {
-    prefix <- paste0(prefix, "_")
-  }
-  
-  write_csv(ss, here::here(root, paste0(prefix, key, ".csv")))
-}
-
+save_tab <- function(df, file) { write_csv(df, file); file }
 
 save_fig <- function(g, file, width, height) {
   ggsave(g, filename = file, width = width, height = height)
   file
 }
+
+
+save_figs <- function(gs, folder, suffix = "", ext = ".png", width = 6, height = 5) {
+  vapply(names(gs), \(k) save_fig(gs[[k]], file.path(folder, paste0(k, suffix, ext)), width, height), character(1))
+}
+
