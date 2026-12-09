@@ -24,8 +24,8 @@
 
 -   [ ] Remove old figures: `git rm docs/gen/figs/*_pn_.png`
 -   [ ] Guard `summarise_qls()` against failed (NULL) fits
--   [ ] By-group analysis as targets (G1 from data/inputs_for_gen posteriors, G2 from post_*_g2, all 100 batches); then delete scripts_post_tar/
--   [ ] Delete `scripts/2_vis_results.R` and `scripts/2_vis_qols.R` (both now replaced by targets)
+-   [x] By-group analysis as targets (G1 from data/inputs_for_gen posteriors, G2 from post_*_g2, all 100 batches); then delete scripts_post_tar/
+-   [x] Delete `scripts/2_vis_results.R` and `scripts/2_vis_qols.R` (both now replaced by targets)
 -   [ ] Decide on the 5 remaining unused files in R/ (projection.R, vis_qloss.R, reload_pars.R, vis_qol_t.R, vis_qol_b.R): move to round1/R/ or delete
 -   [ ] Delete `revive_pars()` from R/gen_analyses.R (only used by the deleted scripts_gen/)
 -   [ ] Add `models/README.md`: which .stan file is used by the pipeline, round 1, or the methods work (all kept for peer review)
