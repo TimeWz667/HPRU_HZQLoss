@@ -7,19 +7,6 @@ mlu <- list(
 )
 
 
-revive_pars <- function(n_mc = 2000, pars_qol, pars_tte, pars_tte_slopes) {
-  tibble(Key = 1:n_mc) %>% 
-    cross_join(bind_rows(pars_qol, pars_tte)) %>% 
-    mutate(value = rnorm(n(), mean, sd)) %>% 
-    select(-c(mean, sd)) %>% 
-    pivot_wider(names_from = Var, values_from = value) %>% 
-    bind_cols(pars_tte_slopes) %>% 
-    mutate(
-      r0 = pmax(r0, 0.000001),
-      ba1 = b0 + log(r0) * b_lr0 + rnorm(n(), 0, rsd)
-    )
-}
-
 summary_proj <- function(boot_pars, 
                          ages = seq(50, 90, 5),times = c(0, 14, 30, 60, 90),
                          dt = 0.01, ti_until = 5) {
