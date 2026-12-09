@@ -85,7 +85,16 @@ list(
   
   tar_target(dur, summ_dur(post_tte), pattern = map(post_tte)),
   
-  # Output
+  # Output - Data vis
+  tar_target(file_qol_jitter, here::here("data", "processed", "qol_uk_jitter.csv"), format = "file"),
+  tar_target(eff_fix,      summ_fix_eff(post_qol),         pattern = map(post_qol)),
+  tar_target(prop_cluster, summ_prop_cluster(data_gen_ph), pattern = map(data_gen_ph)),
+  tar_target(file_g_qol,
+             save_qol_panel(file_qol_jitter, data_gen_ph, eff_fix, prop_cluster, fig_path, tab_path),
+             pattern = head(data_gen_ph, 1), format = "file"),
+  
+  
+  # Output - Q loss
   tar_target(file_tabs_qloss, save_qloss_tabs(tab_age, tab_age_pn, tab_time, tab_path), format = "file"),
   tar_target(file_figs_qloss, save_qloss_figs(tab_age, tab_age_pn, fig_path), format = "file"),
   tar_target(file_tab_qloss_summary, 
@@ -93,18 +102,18 @@ list(
              format = "file"),
   tar_target(file_g_tte_bind, save_tte_bind(dur, file_gs_tte_r1, here::here(fig_path, "g_tte_bind.png")), format = "file"),
   
-  
-  ## sub-models
-  # Model fitting
+
+
+  # Output - Q loss by groups
   tar_target(post_qol_g2, fit_qol(data_gen_ph %>% filter(SID %in% list_g2), n_iter, n_warmup, n_attempts = 10), pattern = map(data_gen_ph)),
   tar_target(post_tte_g2, fit_tte_exact(data_gen_ph %>% filter(SID %in% list_g2), n_iter, n_warmup, n_attempts = 10), pattern = map(data_gen_ph)),
   tar_target(post_tte_pn_g2, fit_tte_exact(data_gen_pn %>% filter(SID %in% list_g2), n_iter, n_warmup, n_attempts = 10), pattern = map(data_gen_pn)),
+    
+  # Inputs
+  tar_target(files_post_r1, here::here(root_src, c("post_qol_b_uk.csv", "post_ph_tte.csv", "post_pn_tte.csv")), format = "file"),
   
-  
-  tar_target(file_qol_jitter, here::here("data", "processed", "qol_uk_jitter.csv"), format = "file"),
-  tar_target(eff_fix,      summ_fix_eff(post_qol),         pattern = map(post_qol)),
-  tar_target(prop_cluster, summ_prop_cluster(data_gen_ph), pattern = map(data_gen_ph)),
-  tar_target(file_g_qol,
-             save_qol_panel(file_qol_jitter, data_gen_ph, eff_fix, prop_cluster, fig_path, tab_path),
-             pattern = head(data_gen_ph, 1), format = "file")
+  # Output (after the post_*_g2 fits)
+  tar_target(tab_age_g2, summ_qls_group(post_qol_g2, post_tte_g2, post_tte_pn_g2, seed, "G2"),
+             pattern = map(post_qol_g2, post_tte_g2, post_tte_pn_g2, seed)),
+  tar_target(file_gloss_groups, save_gloss_groups(tab_age_g2, files_post_r1, tab_age, tab_path, fig_path), format = "file")
 )
