@@ -28,6 +28,37 @@ make_tab_qloss <- function(tab_ph, tab_pn, tab_0, ages = seq(50, 100, 10)) {
 }
 
 
+make_fig_qloss <- function(tab_ph, tab_0, ages = seq(50, 90, 5)) {
+  dat <- bind_rows(
+    tab_ph %>% mutate(Base = "Perfect health"),
+    # tab_pn %>% mutate(Base = "Population norm"),
+    tab_0 %>%
+      select(Age, starts_with("QL")) %>%
+      select(-ends_with("_A")) %>%
+      mutate(Base = "Baseline")
+  ) %>%
+    filter(Age %in% ages) %>% 
+    relocate(Base, Age) %>% 
+    mutate(
+      Base = case_when(
+        Base == "Baseline" ~ "Pre-HZ baseline",
+        T ~ Base
+      ),
+      Base = factor(Base, c("Perfect health", "Pre-HZ baseline"))
+    )
+
+  g_qloss <- ggplot(dat) +
+    geom_ribbon(aes(x = Age, ymin = QL35_L, ymax = QL35_U, fill = Base), alpha = 0.5) +
+    geom_line(aes(x = Age, y = QL35_M, colour = Base)) +
+    facet_wrap(~Base) +
+    ylim(c(0, NA)) +
+    labs(x = "Age", y = "HZ-related QALY loss") +
+    theme(legend.position = "none")
+  
+  g_qloss
+}
+
+
 vis_tte_bind <- function(file_gs_tte, dur) {
   e <- new.env(); load(file_gs_tte, envir = e); gs <- e$gs
   

@@ -1,6 +1,4 @@
 library(targets)
 
-
-tar_visnetwork()
 tar_make()
-
+tar_visnetwork()

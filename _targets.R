@@ -100,6 +100,8 @@ list(
   tar_target(file_tab_qloss_summary, 
              save_qloss_summary(tab_age, tab_age_pn, file_qloss_0_r1, here::here(tab_path, "summary_qloss_uk.csv")), 
              format = "file"),
+  tar_target(g_qloss, make_fig_qloss(avg_by(tab_age, "Age"), read_csv(file_qloss_0_r1))),
+  tar_target(file_fig_qloss, save_fig(g_qloss, here::here(fig_path, "g_qloss_2.png"), height = 3, width = 6), format = "file"),
   tar_target(file_g_tte_bind, save_tte_bind(dur, file_gs_tte_r1, here::here(fig_path, "g_tte_bind.png")), format = "file"),
   
 
